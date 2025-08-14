@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Voice for Peace — Stats & News</title>
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <!-- Leaflet JS (defer) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+
+  <style>
+    :root{
+      --bg: #0a3a52;           /* Deep teal */
+      --card: #ffffff;         /* Card white */
+      --ink: #073449;          /* Primary text */
+      --brand: #0b4a6f;        /* Brand */
+      --accent: #f6c86a;       /* Gold */
+      --muted: #0b4a6f14;      /* subtle outlines */
+      --shadow: 0 10px 30px rgba(7,52,73,.12);
+      --radius-lg: 16px;
+    }
+
+    /* ===== Base ===== */
+    html, body { height: 100%; }
+    body{
+      margin:0; color:var(--ink); font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, #e6f7ff 20%, transparent 60%),
+                  radial-gradient(900px 500px at 100% 0%, #eaf6ff 10%, transparent 60%),
+                  linear-gradient(180deg, #eef9ff 0%, #f8fbff 80%);
+      overflow-x:hidden;
+    }
+
+    /* Decorative blurred blobs */
+    .blob{ position:fixed; inset:auto auto auto auto; width:520px; height:520px; filter: blur(60px); opacity:.35; z-index:-1; pointer-events:none; }
+    .blob.one{ top:-140px; left:-140px; background: #8fd8ff; mix-blend-mode:multiply; }
+    .blob.two{ bottom:-160px; right:-160px; background: #ffdca8; mix-blend-mode:multiply; }
+
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(120%) blur(8px);
+      background:linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.6));
+      border-bottom:1px solid var(--muted);
+    }
+    .nav{ max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; padding:14px 18px; }
+    .brand{ display:flex; align-items:center; gap:12px; font-weight:800; color:var(--brand); letter-spacing:.3px; }
+    .brand .logo{ width:36px; height:36px; border-radius:10px; background: conic-gradient(from 220deg, #3aa0c8, #0b4a6f, #3aa0c8); box-shadow: var(--shadow); }
+    .nav .cta{ appearance:none; border:none; border-radius:999px; padding:10px 16px; background:var(--brand); color:#fff; font-weight:700; box-shadow: var(--shadow); cursor:pointer; transition:transform .2s ease, box-shadow .2s ease, background .2s ease; }
+    .nav .cta:hover{ transform:translateY(-1px); box-shadow:0 14px 34px rgba(11,74,111,.18); background:#0d537d; }
+
+    main{ max-width:1200px; margin: 28px auto 80px; padding: 0 18px; }
+
+    h1, h2{ font-family: Merriweather, serif; color: var(--brand); }
+    h1{ font-size: clamp(2rem, 3.4vw, 3rem); margin: 8px 0 6px; }
+    .subtitle{ color:#0b4a6fbf; margin:0 0 22px; }
+
+    section{ background: rgba(255,255,255,.92); border:1px solid var(--muted); border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 22px 24px; margin: 20px 0; opacity:0; transform: translateY(24px) scale(.98); transition: opacity .6s ease, transform .6s ease; }
+    section.in{ opacity:1; transform: translateY(0) scale(1); }
+
+    /* KPI counters */
+    .kpis{ display:grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap:14px; margin: 18px 0 2px; }
+    .kpi{ background:#fff; border:1px solid var(--muted); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:6px; box-shadow: var(--shadow); transform: translateZ(0); }
+    .kpi .val{ font-size: clamp(1.6rem, 2.4vw, 2rem); font-weight:800; color:var(--brand); letter-spacing:.3px; }
+    .kpi .label{ color:#07405a; opacity:.85; font-weight:600; }
+
+    /* Charts */
+    .chart-container{ position:relative; height:340px; max-width:100%; }
+
+    /* Events */
+    .toolbar{ display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+    .input{ padding:10px 12px; border-radius:10px; border:1px solid var(--muted); background:#fff; color:var(--ink); min-width:260px; }
+    .event-list{ list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+    .event{ background:#fff; border:1px solid var(--muted); border-radius:12px; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:14px; transition: transform .2s ease, background .25s ease; }
+    .event:hover{ transform: translateY(-2px); background: #fff9ee; }
+    .badge{ font-size:.8rem; background: #fff0d1; color:#8a6306; padding:4px 8px; border-radius:999px; border:1px solid #f4d894; font-weight:700; }
+
+    /* Articles */
+    .articles{ display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px; }
+    .card{ background:#fff; border:1px solid var(--muted); border-radius:14px; padding:18px; box-shadow: var(--shadow); transition: transform .25s ease, box-shadow .25s ease; }
+    .card:hover{ transform: translateY(-6px) scale(1.01); box-shadow: 0 18px 40px rgba(11,74,111,.18); }
+    .card h3{ margin:0 0 8px; font-size:1.12rem; }
+    .card p{ margin:0; color:#063a52d0; }
+    .card a{ display:inline-block; margin-top:12px; font-weight:800; color:var(--accent); text-decoration:none; }
+    .card a:hover{ color:var(--brand); }
+
+    /* Map */
+    #map{ height:420px; border-radius:14px; box-shadow: var(--shadow); border:1px solid var(--muted); }
+
+    /* Footer */
+    footer{ text-align:center; color:#0b4a6f99; padding:40px 18px 60px; }
+
+    /* Motion safety */
+    @media (prefers-reduced-motion: reduce){
+      *{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="blob one" aria-hidden="true"></div>
+  <div class="blob two" aria-hidden="true"></div>
+
+  <header>
+    <nav class="nav" aria-label="Top navigation">
+      <div class="brand"><div class="logo" aria-hidden="true"></div> Voice for Peace</div>
+      <button class="cta" onclick="document.getElementById('newsletter').scrollIntoView({behavior:'smooth'})">Join the Movement</button>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Voice for Peace — Stats & News</h1>
+    <p class="subtitle">Data-driven initiatives, stories from the ground, and upcoming ways to participate across India.</p>
+
+    <!-- KPIs / quick stats -->
+    <section id="kpi">
+      <div class="kpis">
+        <div class="kpi" role="status" aria-live="polite"><div class="label">Active Initiatives</div><div class="val" id="kpi-initiatives">0</div></div>
+        <div class="kpi" role="status" aria-live="polite"><div class="label">Cities Reached</div><div class="val" id="kpi-cities">0</div></div>
+        <div class="kpi" role="status" aria-live="polite"><div class="label">Volunteers</div><div class="val" id="kpi-volunteers">0</div></div>
+        <div class="kpi" role="status" aria-live="polite"><div class="label">Workshops Hosted</div><div class="val" id="kpi-workshops">0</div></div>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section aria-label="Bar Chart of Peace Initiatives by State">
+      <h2>Peace Initiatives by State</h2>
+      <div class="chart-container"><canvas id="barChart"></canvas></div>
+    </section>
+
+    <section aria-label="Line Chart of Monthly Support Growth">
+      <h2>Monthly Support Growth</h2>
+      <div class="chart-container"><canvas id="lineChart"></canvas></div>
+    </section>
+
+    <!-- Events -->
+    <section aria-label="Filter Peace Events">
+      <h2>Upcoming Peace Events</h2>
+      <div class="toolbar">
+        <input class="input" id="event-filter" placeholder="Filter by keyword or location" aria-label="Filter peace events" />
+        <span id="event-count" class="badge" aria-live="polite">0 events</span>
+      </div>
+      <ul id="event-list" class="event-list" aria-live="polite" aria-relevant="additions"></ul>
+    </section>
+
+    <!-- News / Articles -->
+    <section aria-label="Latest News and Articles">
+      <h2>Latest News & Articles</h2>
+      <div class="articles" id="articles-container"><!-- cards injected --></div>
+    </section>
+
+    <!-- Map -->
+    <section aria-label="Peace Initiatives Map">
+      <h2>Peace Initiatives Map</h2>
+      <div id="map"></div>
+    </section>
+
+    <!-- Newsletter / CTA -->
+    <section id="newsletter" aria-label="Newsletter">
+      <h2>Stay in the loop</h2>
+      <p>Get monthly updates about peace workshops, local training, and volunteer opportunities.</p>
+      <form onsubmit="event.preventDefault(); this.reset(); alert('Thanks for subscribing!');" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+        <input type="email" required aria-label="Email address" placeholder="Your email" class="input" style="min-width:280px;" />
+        <button class="cta" type="submit">Subscribe</button>
+      </form>
+    </section>
+
+  </main>
+
+  <footer>
+    © <span id="year"></span> Voice for Peace • Building harmony through dialogue, art, and community action.
+  </footer>
+
+  <script>
+    // Helper: intersection observer to reveal sections
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('in'); });
+    }, { threshold: .12 });
+    document.querySelectorAll('section').forEach(s=>io.observe(s));
+
+    // Smooth entrance number counters
+    function countTo(el, target, duration=1200){
+      const start = 0; const startTime = performance.now();
+      function tick(now){
+        const p = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - p, 3); // easeOutCubic
+        el.textContent = Math.round(start + (target - start)*eased).toLocaleString();
+        if(p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+    window.addEventListener('load', ()=>{
+      countTo(document.getElementById('kpi-initiatives'), 112);
+      countTo(document.getElementById('kpi-cities'), 64);
+      countTo(document.getElementById('kpi-volunteers'), 12850);
+      countTo(document.getElementById('kpi-workshops'), 389);
+      document.getElementById('year').textContent = new Date().getFullYear();
+    });
+
+    // Charts (Chart.js)
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const barCtx = document.getElementById('barChart').getContext('2d');
+      new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels: ['Delhi','Maharashtra','Karnataka','West Bengal','Tamil Nadu','Uttar Pradesh'],
+          datasets: [{
+            label: 'Initiatives',
+            data: [18, 27, 14, 21, 29, 23],
+            backgroundColor: 'rgba(11, 74, 111, 0.9)',
+            borderRadius: 10,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive:true,
+          animation: { duration: 1400, easing: 'easeOutQuart' },
+          plugins: {
+            legend: { display:false },
+            tooltip: {
+              backgroundColor: '#0b4a6f',
+              titleColor: '#f6c86a',
+              bodyColor: '#fff'
+            }
+          },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+
+      const lineCtx = document.getElementById('lineChart').getContext('2d');
+      new Chart(lineCtx, {
+        type:'line',
+        data:{
+          labels:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+          datasets:[{
+            label:'Supporters (thousands)',
+            data:[150, 180, 220, 260, 310, 370, 420, 470, 510, 560, 600, 660],
+            borderColor:'rgba(11, 74, 111, 0.9)',
+            backgroundColor:'rgba(246, 200, 106, 0.25)',
+            borderWidth:3, fill:true, tension:.32, pointRadius:4, pointHoverRadius:6
+          }]
+        },
+        options:{
+          responsive:true,
+          animation:{ duration:1400, easing:'easeOutQuart' },
+          plugins:{ legend:{ labels:{ color:'#0b4a6f', font:{ weight:'700' } } } },
+          scales:{ y:{ beginAtZero:true } }
+        }
+      });
+    });
+
+    // Events data & filtering with animated list updates
+    const events = [
+      { date: '2025-09-15', location: 'Delhi', title: 'Peace March and Rally' },
+      { date: '2025-10-01', location: 'Mumbai', title: 'Youth Peace Summit' },
+      { date: '2025-10-12', location: 'Bengaluru', title: 'Community Peace Workshops' },
+      { date: '2025-11-05', location: 'Kolkata', title: 'Interfaith Dialogue' },
+      { date: '2025-11-20', location: 'Chennai', title: 'Peace Art Exhibition' },
+      { date: '2025-12-01', location: 'Hyderabad', title: 'Peace Concert' }
+    ];
+    const eventListEl = document.getElementById('event-list');
+    const filterInput = document.getElementById('event-filter');
+    const eventCount = document.getElementById('event-count');
+
+    function renderEvents(filter = ''){
+      const f = filter.toLowerCase();
+      const filtered = events.filter(ev => ev.title.toLowerCase().includes(f) || ev.location.toLowerCase().includes(f));
+      eventCount.textContent = `${filtered.length} event${filtered.length!==1?'s':''}`;
+
+      // Animate list refresh
+      eventListEl.style.opacity = 0; eventListEl.style.transform = 'translateY(6px)';
+      setTimeout(()=>{
+        eventListEl.innerHTML = filtered.map(ev => `
+          <li class="event">
+            <div>
+              <strong>${ev.title}</strong><br>
+              <small>${new Date(ev.date).toLocaleDateString(undefined, {year:'numeric', month:'short', day:'numeric'})} • ${ev.location}</small>
+            </div>
+            <span class="badge">Upcoming</span>
+          </li>`).join('') || '<li class="event">No matching events found.</li>';
+        eventListEl.style.opacity = 1; eventListEl.style.transform = 'translateY(0)';
+      }, 120);
+    }
+    filterInput.addEventListener('input', e => renderEvents(e.target.value));
+    renderEvents();
+
+    // Articles data (sample, replace URLs)
+    const articles = [
+      { title: 'How Community Peace Walks Inspire Change', summary: 'Local peace marches bring neighbourhoods together and build trust among communities.', url: 'https://example.com/community-peace-walks' },
+      { title: 'The Role of Youth in Peacebuilding', summary: 'Young leaders across India are shaping the future through grassroots initiatives.', url: 'https://example.com/youth-peacebuilding' },
+      { title: 'Art as a Medium of Peace', summary: 'Exhibitions and performances are amplifying messages of unity and non‑violence.', url: 'https://example.com/peace-art' },
+      { title: 'Conflict Mediation 101', summary: 'A practical guide we use in workshops to resolve disputes with dignity and listening.', url: 'https://example.com/mediation-guide' }
+    ];
+    const articlesContainer = document.getElementById('articles-container');
+    function renderArticles(){
+      articlesContainer.innerHTML = articles.map(a=>`
+        <article class="card" tabindex="0">
+          <h3>${a.title}</h3>
+          <p>${a.summary}</p>
+          <a href="${a.url}" target="_blank" rel="noopener noreferrer" aria-label="Read full article: ${a.title}">Read More</a>
+        </article>`).join('');
+    }
+    renderArticles();
+
+    // Leaflet map
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const map = L.map('map', { zoomControl: true }).setView([20.5937, 78.9629], 5);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+
+      const peaceLocations = [
+        { coords: [28.6139, 77.2090], title: 'New Delhi Peace Center' },
+        { coords: [19.0760, 72.8777], title: 'Mumbai Peace Outreach' },
+        { coords: [13.0827, 80.2707], title: 'Chennai Peace Network' },
+        { coords: [12.9716, 77.5946], title: 'Bengaluru Dialogue Hub' },
+        { coords: [22.5726, 88.3639], title: 'Kolkata Interfaith Circle' }
+      ];
+
+      peaceLocations.forEach(({coords, title}, i)=>{
+        const m = L.marker(coords).addTo(map).bindPopup(`<strong>${title}</strong>`);
+        setTimeout(()=>{ m.openPopup(); setTimeout(()=>m.closePopup(), 900); }, 250 + i*250); // staged intro
+      });
+    });
+  </script>
+  <style>
+    /* ============================
+   VOICE FOR PEACE — STYLE.CSS
+   Light & airy theme, responsive
+   ============================ */
+
+:root{
+  --sky-1: #e6f7ff;
+  --sky-2: #f8fbff;
+  --accent: #f6c86a; /* soft gold */
+  --brand: #0b4a6f;  /* deep teal */
+  --panel: rgba(255,255,255,0.9);
+  --muted: rgba(11, 74, 111, 0.65);
+  --glass: rgba(255,255,255,0.85);
+  --maxw: 1200px;
+  --radius: 12px;
+  --transition: 0.45s cubic-bezier(.2,.9,.2,1);
+}
+
+/* Reset */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: linear-gradient(180deg, var(--sky-1), var(--sky-2));
+  color:#073449;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height:1.5;
+  overflow-x:hidden;
+}
+
+/* Canvas behind everything */
+#bg-canvas{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+}
+
+/* ===== LOADER ===== */
+#loader{
+  position:fixed;
+  inset:0;
+  background: linear-gradient(180deg, #ffffff, #fffaf0);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+.loader-inner{display:flex; flex-direction:column; align-items:center; gap:14px;}
+#dove-svg{width:260px; height:auto; transform-origin:center; animation: doveFloat 2.6s ease-in-out infinite;}
+@keyframes doveFloat { 0% { transform: translateY(0) } 50% { transform: translateY(-6px) } 100% { transform: translateY(0) } }
+.loader-text .brand{font-family:Merriweather, serif; font-weight:700; letter-spacing:3px; font-size:20px; color:var(--brand);}
+.loader-text .sub{color:var(--muted); font-size:13px; margin-top:2px;}
+
+/* fade out state */
+.page.hidden{opacity:0; transform:translateY(8px); pointer-events:none;}
+.page{transition:opacity .6s ease, transform .6s ease; opacity:1; transform:none; z-index:10; position:relative;}
+
+/* ===== SITE BANNER ===== */
+.site-banner{
+  position:fixed;
+  top:18px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(96%, var(--maxw));
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,250,240,0.98));
+  padding:10px 18px;
+  border-radius:999px;
+  box-shadow: 0 10px 30px rgba(11,74,111,0.08);
+  z-index:40;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  border:1px solid rgba(11,74,111,0.04);
+}
+.banner-inner{display:flex; align-items:center; justify-content:space-between; width:100%;}
+.brand-title{display:flex; align-items:baseline; gap:10px}
+.brand-large{font-family:Merriweather, serif; font-weight:800; color:var(--brand); font-size:18px; letter-spacing:1px}
+.brand-small{font-weight:700; font-size:13px; color:var(--muted); text-transform:uppercase}
+.banner-nav a{color:var(--muted); text-decoration:none; margin-left:14px; font-weight:600}
+.banner-nav a:hover{color:var(--brand); transform:translateY(-2px)}
+
+/* ===== HERO ===== */
+.hero{padding-top:110px; padding-bottom:36px}
+.hero-inner{max-width:var(--maxw); margin:0 auto; padding:36px; text-align:center}
+.hero-title{font-family:Merriweather, serif; font-size: clamp(26px, 4.6vw, 46px); margin:0; color:var(--brand)}
+.hero-lead{margin-top:12px; color:var(--muted); font-size:18px; max-width:900px; margin-left:auto; margin-right:auto}
+.hero-cta{margin-top:18px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+.btn{padding:10px 16px; border-radius:10px; border:1px solid rgba(0,0,0,0.06); background:var(--panel); color:var(--brand); font-weight:700; text-decoration:none; transition:all .22s}
+.btn:hover{transform:translateY(-4px); box-shadow:0 10px 30px rgba(11,74,111,0.06)}
+
+/* ===== SECTIONS ===== */
+.section{padding:48px 20px}
+.container{max-width:var(--maxw); margin:0 auto}
+.container.narrow{max-width:920px}
+.section-title{font-size: clamp(20px,3.6vw,30px); margin:0 0 10px; color:var(--brand); font-weight:700}
+.lead{color:var(--muted); margin-bottom:18px}
+
+/* WHY grid */
+.why-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; margin-top:18px}
+.why-card{background:var(--panel); border-radius:12px; padding:18px; box-shadow:0 8px 22px rgba(11,74,111,0.06); border:1px solid rgba(11,74,111,0.04)}
+.why-card h3{margin:0 0 8px; color:#073c50}
+.why-card p{margin:0 0 8px; color:rgba(7,52,73,.9)}
+.why-card ul{margin:8px 0 0; padding-left:18px}
+
+/* quote box */
+.quote-box{max-width:840px; margin:28px auto; padding:14px 18px; border-radius:12px; background: linear-gradient(90deg, rgba(255,255,255,0.96), rgba(255,250,240,0.96)); border-left:6px solid var(--accent); box-shadow:0 8px 22px rgba(11,74,111,0.05)}
+.quote-box blockquote{margin:0; color:var(--brand); font-style:italic; font-weight:600}
+
+/* HOW grid */
+.how-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; margin-top:18px}
+.how-card{background:var(--panel); padding:16px; border-radius:12px; box-shadow:0 8px 22px rgba(11,74,111,0.06)}
+.how-card h3{margin:0 0 8px; color:#073c50}
+.how-actions{margin-top:14px; background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,250,240,0.95)); padding:12px; border-radius:10px; border:1px solid rgba(11,74,111,0.04)}
+
+/* TIMELINE */
+.timeline{margin-top:18px; display:flex; flex-direction:column; gap:12px}
+.timeline-item{display:flex; gap:14px; align-items:flex-start; background:var(--panel); padding:12px 14px; border-radius:10px; box-shadow:0 8px 18px rgba(11,74,111,0.04); border-left:4px solid var(--accent)}
+.timeline-item .time{font-weight:800; color:var(--brand); min-width:84px}
+
+/* SCHEMES flip cards */
+.scheme-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; margin-top:18px}
+.flip-card{perspective:1000px; min-height:200px}
+.flip-inner{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition: transform .8s cubic-bezier(.2,.9,.2,1); border-radius:12px}
+.flip-card:hover .flip-inner, .flip-card:focus-within .flip-inner{transform:rotateY(180deg)}
+.flip-front, .flip-back{position:absolute; inset:0; padding:18px; border-radius:12px; backface-visibility:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; box-shadow:0 8px 20px rgba(11,74,111,0.06)}
+.flip-front{background:linear-gradient(180deg,#fff,#fff7ed)}
+.flip-back{background:linear-gradient(180deg,#fff7ed,#fff); transform:rotateY(180deg); font-size:15px; color:#093745}
+
+/* Footer */
+.site-footer{padding:28px 20px; text-align:center; color:var(--muted)}
+
+/* ===== reveal animations ===== */
+.reveal{opacity:0; transform:translateY(16px); transition:opacity 0.8s ease, transform 0.8s cubic-bezier(.2,.9,.2,1)}
+.reveal.visible{opacity:1; transform:none}
+
+/* small screens */
+@media (max-width:880px){
+  .banner-nav a{display:none}
+  .hero-inner{padding:20px}
+  .why-grid{grid-template-columns:1fr}
+  .how-grid{grid-template-columns:1fr}
+  .scheme-grid{grid-template-columns:1fr}
+  .timeline-item{flex-direction:column; align-items:flex-start}
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f0f8ff;
+}
+
+/* Loader Styles */
+#loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+#loader h2 {
+    margin-top: 20px;
+    font-size: 1.5rem;
+    color: #555;
+}
+
+.pigeon {
+    width: 150px;
+    animation: flyAcross 4s linear infinite;
+}
+
+/* Flying animation */
+@keyframes flyAcross {
+    0% { transform: translateX(-200px) translateY(0) scale(1); }
+    50% { transform: translateX(0) translateY(-20px) scale(1.05); }
+    100% { transform: translateX(200px) translateY(0) scale(1); }
+}
+
+header {
+    text-align: center;
+    padding: 20px;
+    background: #d4f0f0;
+}
+
+section {
+    padding: 20px;
+    margin: 20px;
+    background: #ffffffaa;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+/* 🌟 Neon Glow Effect */
+.neon {
+    color: #0ff;
+    text-shadow: 0 0 5px #0ff,
+                 0 0 10px #0ff,
+                 0 0 20px #0ff,
+                 0 0 40px #0ff;
+}
+
+/* ✨ Fade-in Animation */
+.fade {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 1.5s ease forwards;
+}
+
+@keyframes fadeUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* 🌌 Soft Glow Background Particles */
+.background {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: radial-gradient(circle, rgba(0,255,255,0.1) 0%, transparent 70%);
+    animation: glowMove 10s infinite linear;
+    pointer-events: none;
+}
+
+@keyframes glowMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 100% 100%; }
+}
+.heading {
+    position: relative;
+    display: inline-block;
+    font-size: 3rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #fff;
+    animation: glowPulse 2s ease-in-out infinite;
+    text-shadow:
+        0 0 5px #fff,
+        0 0 10px #ff00ff,
+        0 0 20px #ff00ff,
+        0 0 40px #00ffff,
+        0 0 80px #00ffff;
+}
+
+/* ✨ Glow Animation */
+@keyframes glowPulse {
+    0% {
+        text-shadow:
+            0 0 5px #fff,
+            0 0 10px #ff00ff,
+            0 0 20px #ff00ff,
+            0 0 40px #00ffff,
+            0 0 80px #00ffff;
+    }
+    50% {
+        text-shadow:
+            0 0 10px #fff,
+            0 0 20px #00ffff,
+            0 0 40px #00ffff,
+            0 0 80px #ff00ff,
+            0 0 120px #ff00ff;
+    }
+    100% {
+        text-shadow:
+            0 0 5px #fff,
+            0 0 10px #ff00ff,
+            0 0 20px #ff00ff,
+            0 0 40px #00ffff,
+            0 0 80px #00ffff;
+    }
+}
+
+/* ✨ Sparkles */
+.heading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -50%;
+    width: 200%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255,255,255,0.9) 10%, transparent 30%) repeat;
+    background-size: 20px 20px;
+    animation: sparkle 4s linear infinite;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+@keyframes sparkle {
+    0% { transform: translateX(0) translateY(0); }
+    50% { transform: translateX(-20px) translateY(-10px); }
+    100% { transform: translateX(0) translateY(0); }
+}
+.card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+  transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+  animation: glowShift 6s linear infinite;
+}
+
+/* Hover effect */
+.card:hover {
+  transform: translateY(-10px) scale(1.02);
+}
+
+/* Glow color shifting animation */
+@keyframes glowShift {
+  0% {
+    border-color: rgba(0, 255, 255, 0.7);
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.8);
+  }
+  33% {
+    border-color: rgba(0, 128, 255, 0.7);
+    box-shadow: 0 0 25px rgba(0, 128, 255, 0.8);
+  }
+  66% {
+    border-color: rgba(128, 0, 255, 0.7);
+    box-shadow: 0 0 25px rgba(128, 0, 255, 0.8);
+  }
+  100% {
+    border-color: rgba(0, 255, 255, 0.7);
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.8);
+  }
+}
+/* Softer glowing heading with warm gold & teal */
+.hero-title {
+  color: var(--brand);
+  text-shadow:
+    0 0 6px rgba(246, 200, 106, 0.6), /* soft gold */
+    0 0 12px rgba(11, 74, 111, 0.4);  /* subtle deep teal */
+  animation: gentleGlow 4s ease-in-out infinite;
+}
+
+/* Softer button glow */
+.btn {
+  box-shadow: 0 0 8px rgba(246, 200, 106, 0.4);
+  transition: all 0.3s ease;
+}
+.btn:hover, .btn:focus {
+  background-color: var(--brand);
+  color: #fff;
+  box-shadow:
+    0 0 15px rgba(246, 200, 106, 0.7),
+    0 0 25px rgba(11, 74, 111, 0.5);
+  transform: translateY(-4px) scale(1.03);
+}
+
+/* Softer card glow and subtle lift */
+.why-card:hover, .how-card:hover, .flip-card:hover .flip-inner {
+  box-shadow:
+    0 0 15px rgba(246, 200, 106, 0.4),
+    0 0 25px rgba(11, 74, 111, 0.3);
+  transform: translateY(-6px) scale(1.02);
+}
+
+/* Glow animation with soft fade */
+@keyframes gentleGlow {
+  0%, 100% {
+    text-shadow:
+      0 0 6px rgba(246, 200, 106, 0.5),
+      0 0 12px rgba(11, 74, 111, 0.3);
+  }
+  50% {
+    text-shadow:
+      0 0 10px rgba(246, 200, 106, 0.7),
+      0 0 20px rgba(11, 74, 111, 0.4);
+  }
+}
+
+/* Loader text soft glow */
+.loader-text .brand {
+  color: var(--brand);
+  text-shadow:
+    0 0 5px rgba(246, 200, 106, 0.5),
+    0 0 10px rgba(246, 200, 106, 0.4);
+  animation: gentleGlow 4s ease-in-out infinite;
+}
+
+/* Dove silhouette soft glow */
+#dove-svg {
+  filter: drop-shadow(0 0 4px rgba(246, 200, 106, 0.6));
+}
+
+/* Banner nav link hover subtle glow */
+.banner-nav a:hover {
+  color: var(--brand);
+  text-shadow: 0 0 6px rgba(246, 200, 106, 0.4);
+  transform: translateY(-2px);
+}
+/* Starry background */
+#starry-bg {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at bottom, #00111a 0%, #000000 100%);
+  overflow: hidden;
+  z-index: -1; /* behind content */
+}
+
+/* Stars */
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  opacity: 0.8;
+  animation: twinkle 3s infinite ease-in-out alternate;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 0.2; }
+}
+.btn-stats {
+  display: block;
+  width: max-content; /* shrink to content */
+  margin: 0 auto;
+  background: linear-gradient(135deg, #0b4a6f, #f6c86a);
+  color: #fff;
+  font-weight: 700;
+  padding: 12px 28px;
+  border-radius: 40px;
+  text-decoration: none;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 15px rgba(246, 200, 106, 0.6);
+  transition: box-shadow 0.3s ease, transform 0.25s ease;
+  user-select: none;
+}
+.btn-stats:hover,
+.btn-stats:focus {
+  box-shadow:
+    0 6px 20px rgba(246, 200, 106, 0.9),
+    0 0 10px 4px rgba(246, 200, 106, 0.5);
+  transform: scale(1.05);
+  outline: none;
+}
+.btn-stats:focus-visible {
+  outline: 2px solid #f6c86a;
+  outline-offset: 4px;
+}
+.custom-link-btn {
+  margin: 0px;
+  display: inline-block;
+  margin-left: 600px;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+  background: linear-gradient(135deg, #007BFF, #0056b3);
+  color: white;
+  padding: 12px 28px;
+  border-radius: 50px;
+  font-size: 16px;
+  font-weight: bold;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  
+}
+
+.custom-link-btn:hover {
+  background: linear-gradient(135deg, #339CFF, #0069d9);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.25);
+}
+.glow-btn {
+  display: inline-block;
+  text-decoration: none;
+  background: linear-gradient(135deg, #ff512f, #dd2476);
+  color: white;
+  padding: 12px 28px;
+  border-radius: 50px;
+  font-size: 16px;
+  font-weight: bold;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.glow-btn:hover {
+  background: linear-gradient(135deg, #ff6a3d, #f50057);
+  transform: translateY(-3px) scale(1.05);
+  box-shadow: 0 0 15px rgba(255, 105, 180, 0.8),
+              0 0 30px rgba(255, 105, 180, 0.6),
+              0 0 45px rgba(255, 105, 180, 0.4);
+}
+
+
+  </style>
+  <script>
+    /* ============================
+   VOICE FOR PEACE — SCRIPT.JS
+   - Loader animation control
+   - Canvas pigeons & subtle clouds
+   - IntersectionObserver reveal
+   - Minor interactions
+   ============================ */
+
+/* ----- LOADER (fade out when page is ready) ----- */
+(function loaderFlow(){
+  const loader = document.getElementById('loader');
+  const page = document.getElementById('page');
+  // simulate minimal load time, but also wait for DOMContentLoaded
+  window.addEventListener('load', () => {
+    // brief delay for artistic reveal
+    setTimeout(() => {
+      loader.style.transition = 'opacity 600ms ease, transform 600ms ease';
+      loader.style.opacity = '0';
+      loader.style.transform = 'translateY(-8px)';
+      // show page
+      page.classList.remove('hidden');
+      page.setAttribute('aria-hidden', 'false');
+      // remove loader after transition
+      setTimeout(()=> loader.remove(), 700);
+    }, 650);
+  });
+})();
+
+/* ----- Intersection Observer for reveal animations (stagger children) ----- */
+(function revealOnScroll(){
+  const sections = document.querySelectorAll('.reveal-section, .reveal');
+  const obs = new IntersectionObserver((entries, o) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        // if section contains multiple reveal children, stagger them
+        if(entry.target.classList.contains('reveal-section')){
+          const children = entry.target.querySelectorAll('.reveal');
+          children.forEach((ch, idx) => setTimeout(()=> ch.classList.add('visible'), idx*120));
+          // also reveal the section itself
+          entry.target.classList.add('visible');
+        } else {
+          entry.target.classList.add('visible');
+        }
+        o.unobserve(entry.target);
+      }
+    });
+  }, {threshold: 0.15});
+
+  sections.forEach(s => obs.observe(s));
+})();
+
+/* ----- CANVAS: Pigeons + gentle clouds (top & bottom lanes only) ----- */
+(function pigeonsCanvas(){
+  const canvas = document.getElementById('bg-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d', { alpha: true });
+
+  let W = canvas.width = innerWidth;
+  let H = canvas.height = innerHeight;
+  const DPR = Math.max(1, window.devicePixelRatio || 1);
+  canvas.width = W * DPR; canvas.height = H * DPR; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.scale(DPR, DPR);
+
+  function rand(a,b){ return Math.random()*(b-a)+a; }
+
+  // top/bottom bands for pigeons to avoid central content overlap
+  function bandRanges(){
+    return {
+      top: { minY: Math.max(24, H*0.06), maxY: Math.max(80, H*0.15) },
+      bottom: { minY: Math.max(H - 140, H*0.78), maxY: Math.max(H - 40, H*0.9) }
+    };
+  }
+
+  const bands = bandRanges();
+
+  // Pigeon objects
+  const pigeons = [];
+  const PCOUNT = Math.max(6, Math.round(W/240));
+
+  for(let i=0;i<PCOUNT;i++){
+    const lane = Math.random() > 0.5 ? 'top' : 'bottom';
+    const yRange = bands[lane];
+    pigeons.push({
+      x: rand(-200, W+200),
+      y: rand(yRange.minY, yRange.maxY),
+      vx: rand(0.2, 1.2) * (lane === 'top' ? 1.1 : 0.9),
+      scale: rand(0.6, 1.4),
+      lane,
+      dir: Math.random() > 0.5 ? 1 : -1,
+      alpha: rand(0.45, 0.95)
+    });
+  }
+
+  // draw a stylized silhouette pigeon at x,y with scale and flip (dir)
+  function drawPigeon(ctx, x, y, s, dir, alpha){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(dir * s, s);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(255,255,255,1)';
+
+    // body
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 16, 10, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // wing
+    ctx.beginPath();
+    ctx.moveTo(-6, -2);
+    ctx.quadraticCurveTo(-28, -28, 22, -6);
+    ctx.quadraticCurveTo(6, -2, -6, -2);
+    ctx.fill();
+
+    // tail
+    ctx.beginPath();
+    ctx.moveTo(-14, 4);
+    ctx.lineTo(-30, 10);
+    ctx.lineTo(-18, 2);
+    ctx.fill();
+
+    // head
+    ctx.beginPath();
+    ctx.arc(18, -6, 5, 0, Math.PI*2);
+    ctx.fill();
+
+    // small beak
+    ctx.beginPath();
+    ctx.moveTo(22, -6); ctx.lineTo(26, -8); ctx.lineTo(26, -4);
+    ctx.fill();
+
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  // soft cloud shapes (top subtle)
+  function drawCloud(ctx, x, y, scale, alpha){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.beginPath();
+    ctx.arc(0,0,24,0,Math.PI*2);
+    ctx.arc(22,-6,18,0,Math.PI*2);
+    ctx.arc(44,0,22,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  const clouds = [
+    { x: W*0.12, y: H*0.08, vx: 0.02, s: 1.4, a: 0.18 },
+    { x: W*0.6, y: H*0.06, vx: 0.015, s: 1.05, a: 0.12 },
+    { x: W*0.82, y: H*0.11, vx: 0.01, s: 1.2, a: 0.14 }
+  ];
+
+  function step(){
+    ctx.clearRect(0,0,W,H);
+
+    // soft top glow (horizon)
+    const g = ctx.createLinearGradient(0, 0, 0, H*0.18);
+    g.addColorStop(0, 'rgba(255,255,255,0.9)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H*0.18);
+
+    // draw gentle clouds
+    for(const c of clouds){
+      drawCloud(ctx, c.x, c.y, c.s, c.a);
+      c.x += c.vx;
+      if(c.x > W + 100) c.x = -150;
+    }
+
+    // draw pigeons
+    for(const p of pigeons){
+      // bobbing
+      p.y += Math.sin((performance.now()/1200) + p.x*0.001)*0.08;
+      p.x += p.vx * p.dir;
+      // loop
+      if(p.dir === 1 && p.x > W + 120) {
+        p.x = -120;
+        const r = bandRanges();
+        p.y = rand(r[p.lane].minY, r[p.lane].maxY);
+      } else if(p.dir === -1 && p.x < -140){
+        p.x = W + 120;
+        const r = bandRanges();
+        p.y = rand(r[p.lane].minY, r[p.lane].maxY);
+      }
+
+      // slight soft glow behind silhouette
+      ctx.save();
+      ctx.shadowColor = 'rgba(255,255,255,0.12)';
+      ctx.shadowBlur = 8 * p.scale;
+      drawPigeon(ctx, p.x, p.y, p.scale, p.dir, p.alpha);
+      ctx.restore();
+    }
+
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+
+  // handle resize
+  window.addEventListener('resize', () => {
+    W = canvas.width = innerWidth;
+    H = canvas.height = innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.scale(DPR, DPR);
+  });
+})();
+
+/* ----- accessible keyboard focus for flip cards ----- */
+(function keyboardFocusFlip(){
+  const flipCards = document.querySelectorAll('.flip-card');
+  flipCards.forEach(card => {
+    card.addEventListener('keypress', (e) => {
+      if(e.key === 'Enter' || e.key === ' '){
+        card.querySelector('.flip-inner').classList.toggle('flipped');
+      }
+    });
+  });
+})();
+
+/* small helper: smooth anchor scroll (for banner links) */
+(function smoothAnchors(){
+  document.querySelectorAll('.banner-nav a').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const tgt = document.querySelector(a.getAttribute('href'));
+      if(tgt) tgt.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+})();
+window.addEventListener("load", () => {
+    setTimeout(() => {
+        document.getElementById("loader").style.display = "none";
+        document.getElementById("content").style.display = "block";
+    }, 3500); // Loader duration
+});
+children.forEach((ch, idx) => {
+  setTimeout(() => {
+    ch.classList.add('visible');
+    ch.classList.add('glow-effect');
+  }, idx * 120);
+});
+(function createStars() {
+  const starry = document.createElement('div');
+  starry.id = 'starry-bg';
+  document.body.prepend(starry);
+
+  const starCount = 100;
+
+  for (let i = 0; i < starCount; i++) {
+    const star = document.createElement('div');
+    star.classList.add('star');
+
+    // random position
+    star.style.top = Math.random() * 100 + 'vh';
+    star.style.left = Math.random() * 100 + 'vw';
+
+    // random size
+    const size = Math.random() * 2 + 0.5;
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+
+    // random animation delay
+    star.style.animationDelay = (Math.random() * 3) + 's';
+
+    starry.appendChild(star);
+  }
+})();
+
+  </script>
+  <a href="index.html" class="custom-link-btn">GO TO HOME</a>
+
+</body>
+</html>

@@ -1,0 +1,1055 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Voice for Peace</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Merriweather:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ===== LOADER (artistic dove) ===== -->
+   <!-- Loader -->
+
+  <div id="loader" aria-hidden="false">
+    <div class="loader-inner" role="status" aria-label="Loading Voice for Peace">
+      <!-- Animated SVG dove -->
+      <svg id="dove-svg" viewBox="0 0 200 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="g1" x1="0" x2="1">
+            <stop offset="0" stop-color="#fff9e6"/>
+            <stop offset="1" stop-color="#fff"/>
+          </linearGradient>
+          <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <!-- stylized dove group -->
+        <g id="dove" fill="url(#g1)" filter="url(#glow)">
+          <!-- body -->
+          <ellipse cx="60" cy="44" rx="22" ry="12" />
+          <!-- wing (animated via CSS) -->
+          <path class="wing" d="M50 40 q -30 -30 40 -22 q -10 18 -40 30z" />
+          <!-- head -->
+          <circle cx="78" cy="33" r="5" />
+          <!-- beak -->
+          <path d="M83 33 l6 -2 l0 4 z" />
+        </g>
+
+        <!-- trailing particle dots -->
+        <g id="sparkles" fill="#fff">
+          <circle cx="10" cy="40" r="1.6" opacity="0.9"/>
+          <circle cx="25" cy="36" r="1.2" opacity="0.7"/>
+          <circle cx="36" cy="44" r="1.1" opacity="0.6"/>
+        </g>
+      </svg>
+
+      <div class="loader-text">
+        <div class="brand">VOICE <span>FOR</span> PEACE</div>
+        <div class="sub">Uniting hearts. Building hope.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== BACKGROUND CANVAS (pigeons & subtle clouds) ===== -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- ===== PAGE CONTENT ===== -->
+  <div id="page" class="page hidden" aria-hidden="true">
+
+    <!-- fixed header banner -->
+    <header class="site-banner" role="banner">
+      <div class="banner-inner">
+        <div class="brand-title" aria-hidden="false">
+          <span class="brand-large">VOICE</span><span class="brand-small">FOR PEACE</span>
+        </div>
+        <nav class="banner-nav" aria-label="Main Navigation">
+          <a href="#why">Why Peace</a>
+          <a href="#how">How Peace</a>
+          <a href="#timeline">Timeline</a>
+          <a href="#schemes">Schemes</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" role="main">
+      <!-- HERO -->
+      <section id="hero" class="hero section">
+        <div class="hero-inner container">
+          <h1 class="hero-title">Uniting Hearts — Building a Peaceful Future</h1>
+          <p class="hero-lead">Peace is the foundation for prosperous societies, resilient economies, and flourishing cultures. This initiative gathers knowledge, policy, and everyday practice to turn hope into action.</p>
+          <div class="hero-cta">
+            
+          </div>
+        </div>
+      </section>
+
+      <!-- WHY PEACE? -->
+      <section id="why" class="section reveal-section">
+        <div class="container">
+          <h2 class="section-title">Why Peace?</h2>
+          <p class="lead">Peace matters deeply — not only because it prevents harm, but because it enables lasting human development, dignity, and creativity. Below are in-depth perspectives and evidence showing why peace is central to modern life.</p>
+
+          <div class="why-grid">
+            <article class="why-card reveal" tabindex="0">
+              <h3>Human Security & Lives</h3>
+              <p>Peace reduces direct loss of life and long-term trauma. Societies without violent conflict invest more in healthcare, education and public welfare.</p>
+              <ul>
+                <li>Reduced mortality and displacement</li>
+                <li>Improved mental health outcomes</li>
+                <li>Stronger community resilience</li>
+              </ul>
+            </article>
+
+            <article class="why-card reveal" tabindex="0">
+              <h3>Economic Prosperity</h3>
+              <p>Stable countries attract investment, build infrastructure, and develop industries — creating jobs and reducing poverty.</p>
+              <ul>
+                <li>Higher GDP growth</li>
+                <li>Stable supply chains and markets</li>
+                <li>Long-term infrastructure projects</li>
+              </ul>
+            </article>
+
+            <article class="why-card reveal" tabindex="0">
+              <h3>Social Cohesion & Rights</h3>
+              <p>Peace enables societies to tackle injustice and strengthen institutions that respect rights and pluralism.</p>
+              <ul>
+                <li>Inclusive governance</li>
+                <li>Rule of law and access to justice</li>
+                <li>Protection of minorities and vulnerable groups</li>
+              </ul>
+            </article>
+
+            <article class="why-card reveal" tabindex="0">
+              <h3>Education & Future Generations</h3>
+              <p>Children raised in peaceful environments have better access to education and the freedom to pursue aspirations.</p>
+              <ul>
+                <li>Higher literacy and enrolment</li>
+                <li>Lower child labor</li>
+                <li>Stronger civic values</li>
+              </ul>
+            </article>
+          </div>
+
+          <div class="text-block reveal">
+            <h4>Evidence & References</h4>
+            <p>UN reports and academic research consistently show that investment in peace - from conflict prevention to restorative justice — produces measurable benefits in development, health, and education. (See UNDP, World Bank, scholarly literature on peace economics.)</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUOTE BOX -->
+      <div class="quote-box reveal">
+        <blockquote>“Peace is not absence of conflict, it is the ability to handle conflict by peaceful means.” — Ronald Reagan</blockquote>
+      </div>
+
+      <!-- HOW PEACE -->
+      <section id="how" class="section reveal-section">
+        <div class="container">
+          <h2 class="section-title">How Peace? (Frameworks & Actions)</h2>
+          <p class="lead">Peace is built through layered approaches — international agreements, national policy, community practice, and personal action. An integrated approach scales impact.</p>
+
+          <div class="how-grid">
+            <div class="how-card reveal" tabindex="0">
+              <h3>Global</h3>
+              <p>Diplomacy, treaties, arms control and multilateral institutions coordinate large-scale prevention and response.</p>
+              <ul>
+                <li>Strengthen diplomatic channels (conflict mediation)</li>
+                <li>International law, UN mechanisms, and peacekeeping</li>
+                <li>Transnational economic cooperation to reduce grievances</li>
+              </ul>
+            </div>
+
+            <div class="how-card reveal" tabindex="0">
+              <h3>National</h3>
+              <p>Inclusive governance, fair access to resources, and transitional justice are core to building durable internal peace.</p>
+              <ul>
+                <li>Equitable public services and social safety nets</li>
+                <li>Restorative justice and anti-corruption measures</li>
+                <li>Local reconciliation programs and community policing</li>
+              </ul>
+            </div>
+
+            <div class="how-card reveal" tabindex="0">
+              <h3>Community & Personal</h3>
+              <p>Education, everyday empathy, and empowered community leaders sustain peace at local levels.</p>
+              <ul>
+                <li>Peace education & conflict resolution in schools</li>
+                <li>Community dialogues and shared economic initiatives</li>
+                <li>Individual acts: listening, nonviolence, civic participation</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="how-actions reveal">
+            <h4>Practical Starter Actions (for citizens & leaders)</h4>
+            <ol>
+              <li>Support local dialogue forums and civic education.</li>
+              <li>Advocate for policies that reduce inequality and protect rights.</li>
+              <li>Volunteer with organizations focused on reconciliation and support for victims of conflict.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUOTE BOX -->
+      <div class="quote-box reveal">
+        <blockquote>“An eye for an eye will only make the whole world blind.” — Mahatma Gandhi</blockquote>
+      </div>
+
+      <!-- TIMELINE -->
+      <section id="timeline" class="section reveal-section">
+        <div class="container narrow">
+          <h2 class="section-title">Timeline — Key Peace Milestones</h2>
+          <p class="lead">A concise timeline highlighting major developments that shaped global peace efforts.</p>
+
+          <div class="timeline">
+            <div class="timeline-item reveal">
+              <div class="time">1919</div>
+              <div class="desc"><strong>League of Nations</strong><p>First sustained international attempt to prevent war after World War I.</p></div>
+            </div>
+
+            <div class="timeline-item reveal">
+              <div class="time">1945</div>
+              <div class="desc"><strong>United Nations</strong><p>Global body established to promote diplomacy, human rights, and peacekeeping.</p></div>
+            </div>
+
+            <div class="timeline-item reveal">
+              <div class="time">1947–1948</div>
+              <div class="desc"><strong>India — Independence & Nonviolence</strong><p>Gandhi's leadership inspired decolonization through nonviolent struggle.</p></div>
+            </div>
+
+            <div class="timeline-item reveal">
+              <div class="time">1978</div>
+              <div class="desc"><strong>Camp David Accords</strong><p>Historic peace agreement between Egypt and Israel — model of mediated diplomacy.</p></div>
+            </div>
+
+            <div class="timeline-item reveal">
+              <div class="time">2016</div>
+              <div class="desc"><strong>Colombia Peace Agreement</strong><p>Major agreement between Colombian government and FARC to end decades of conflict.</p></div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- SCHEMES (flip cards) -->
+      <section id="schemes" class="section reveal-section">
+        <div class="container">
+          <h2 class="section-title">Schemes & Programs Promoting Peace</h2>
+          <p class="lead">Programs at national and local levels that promote social cohesion, reconciliation, and resilience.</p>
+
+          <div class="scheme-grid">
+            <!-- Card 1 -->
+            <div class="flip-card reveal" tabindex="0">
+              <div class="flip-inner">
+                <div class="flip-front">
+                  <h3>Community Reconciliation Program</h3>
+                  <p>Local dialogues & restorative justice</p>
+                </div>
+                <div class="flip-back">
+                  <h4>Details</h4>
+                  <p>Facilitated, safe dialogues between groups affected by conflict; training for local mediators; small grants for joint community projects to rebuild trust.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="flip-card reveal" tabindex="0">
+              <div class="flip-inner">
+                <div class="flip-front">
+                  <h3>Peace Education Initiative</h3>
+                  <p>Curricula & teacher training</p>
+                </div>
+                <div class="flip-back">
+                  <h4>Details</h4>
+                  <p>Integrates conflict-resolution, empathy, and civic responsibility modules into school programs; teacher workshops and student exchange programs.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="flip-card reveal" tabindex="0">
+              <div class="flip-inner">
+                <div class="flip-front">
+                  <h3>Economic Inclusion Scheme</h3>
+                  <p>Jobs & microfinance for stability</p>
+                </div>
+                <div class="flip-back">
+                  <h4>Details</h4>
+                  <p>Targeted employment programs, microcredit for entrepreneurs from marginalized communities, and cooperative businesses to reduce resource-based conflict.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="flip-card reveal" tabindex="0">
+              <div class="flip-inner">
+                <div class="flip-front">
+                  <h3>Women's Peace Leadership</h3>
+                  <p>Empowerment & leadership</p>
+                </div>
+                <div class="flip-back">
+                  <h4>Details</h4>
+                  <p>Support for women leaders in peace processes, capacity-building programs, and inclusion of women in decision-making roles for durable peace outcomes.</p>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+<a href="stats.html" class="btn-stats" aria-label="View Voice for Peace statistics and news">
+  View Stats
+</a>
+
+      <footer class="site-footer">
+        <div class="container">
+          <p>© <strong>Voice for Peace-MADE BY BAL BHAWAN SCHOOL</strong> — For education & positive action</p>
+        </div>
+      </footer>
+
+    </main>
+  </div>
+
+  <script src="script.js" defer></script>
+   <script>
+    /* ============================
+   VOICE FOR PEACE — SCRIPT.JS
+   - Loader animation control
+   - Canvas pigeons & subtle clouds
+   - IntersectionObserver reveal
+   - Minor interactions
+   ============================ */
+
+/* ----- LOADER (fade out when page is ready) ----- */
+(function loaderFlow(){
+  const loader = document.getElementById('loader');
+  const page = document.getElementById('page');
+  // simulate minimal load time, but also wait for DOMContentLoaded
+  window.addEventListener('load', () => {
+    // brief delay for artistic reveal
+    setTimeout(() => {
+      loader.style.transition = 'opacity 600ms ease, transform 600ms ease';
+      loader.style.opacity = '0';
+      loader.style.transform = 'translateY(-8px)';
+      // show page
+      page.classList.remove('hidden');
+      page.setAttribute('aria-hidden', 'false');
+      // remove loader after transition
+      setTimeout(()=> loader.remove(), 700);
+    }, 650);
+  });
+})();
+
+/* ----- Intersection Observer for reveal animations (stagger children) ----- */
+(function revealOnScroll(){
+  const sections = document.querySelectorAll('.reveal-section, .reveal');
+  const obs = new IntersectionObserver((entries, o) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        // if section contains multiple reveal children, stagger them
+        if(entry.target.classList.contains('reveal-section')){
+          const children = entry.target.querySelectorAll('.reveal');
+          children.forEach((ch, idx) => setTimeout(()=> ch.classList.add('visible'), idx*120));
+          // also reveal the section itself
+          entry.target.classList.add('visible');
+        } else {
+          entry.target.classList.add('visible');
+        }
+        o.unobserve(entry.target);
+      }
+    });
+  }, {threshold: 0.15});
+
+  sections.forEach(s => obs.observe(s));
+})();
+
+/* ----- CANVAS: Pigeons + gentle clouds (top & bottom lanes only) ----- */
+(function pigeonsCanvas(){
+  const canvas = document.getElementById('bg-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d', { alpha: true });
+
+  let W = canvas.width = innerWidth;
+  let H = canvas.height = innerHeight;
+  const DPR = Math.max(1, window.devicePixelRatio || 1);
+  canvas.width = W * DPR; canvas.height = H * DPR; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.scale(DPR, DPR);
+
+  function rand(a,b){ return Math.random()*(b-a)+a; }
+
+  // top/bottom bands for pigeons to avoid central content overlap
+  function bandRanges(){
+    return {
+      top: { minY: Math.max(24, H*0.06), maxY: Math.max(80, H*0.15) },
+      bottom: { minY: Math.max(H - 140, H*0.78), maxY: Math.max(H - 40, H*0.9) }
+    };
+  }
+
+  const bands = bandRanges();
+
+  // Pigeon objects
+  const pigeons = [];
+  const PCOUNT = Math.max(6, Math.round(W/240));
+
+  for(let i=0;i<PCOUNT;i++){
+    const lane = Math.random() > 0.5 ? 'top' : 'bottom';
+    const yRange = bands[lane];
+    pigeons.push({
+      x: rand(-200, W+200),
+      y: rand(yRange.minY, yRange.maxY),
+      vx: rand(0.2, 1.2) * (lane === 'top' ? 1.1 : 0.9),
+      scale: rand(0.6, 1.4),
+      lane,
+      dir: Math.random() > 0.5 ? 1 : -1,
+      alpha: rand(0.45, 0.95)
+    });
+  }
+
+  // draw a stylized silhouette pigeon at x,y with scale and flip (dir)
+  function drawPigeon(ctx, x, y, s, dir, alpha){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(dir * s, s);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(255,255,255,1)';
+
+    // body
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 16, 10, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // wing
+    ctx.beginPath();
+    ctx.moveTo(-6, -2);
+    ctx.quadraticCurveTo(-28, -28, 22, -6);
+    ctx.quadraticCurveTo(6, -2, -6, -2);
+    ctx.fill();
+
+    // tail
+    ctx.beginPath();
+    ctx.moveTo(-14, 4);
+    ctx.lineTo(-30, 10);
+    ctx.lineTo(-18, 2);
+    ctx.fill();
+
+    // head
+    ctx.beginPath();
+    ctx.arc(18, -6, 5, 0, Math.PI*2);
+    ctx.fill();
+
+    // small beak
+    ctx.beginPath();
+    ctx.moveTo(22, -6); ctx.lineTo(26, -8); ctx.lineTo(26, -4);
+    ctx.fill();
+
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  // soft cloud shapes (top subtle)
+  function drawCloud(ctx, x, y, scale, alpha){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = 'rgba(255,255,255,0.8)';
+    ctx.beginPath();
+    ctx.arc(0,0,24,0,Math.PI*2);
+    ctx.arc(22,-6,18,0,Math.PI*2);
+    ctx.arc(44,0,22,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  const clouds = [
+    { x: W*0.12, y: H*0.08, vx: 0.02, s: 1.4, a: 0.18 },
+    { x: W*0.6, y: H*0.06, vx: 0.015, s: 1.05, a: 0.12 },
+    { x: W*0.82, y: H*0.11, vx: 0.01, s: 1.2, a: 0.14 }
+  ];
+
+  function step(){
+    ctx.clearRect(0,0,W,H);
+
+    // soft top glow (horizon)
+    const g = ctx.createLinearGradient(0, 0, 0, H*0.18);
+    g.addColorStop(0, 'rgba(255,255,255,0.9)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0,0,W,H*0.18);
+
+    // draw gentle clouds
+    for(const c of clouds){
+      drawCloud(ctx, c.x, c.y, c.s, c.a);
+      c.x += c.vx;
+      if(c.x > W + 100) c.x = -150;
+    }
+
+    // draw pigeons
+    for(const p of pigeons){
+      // bobbing
+      p.y += Math.sin((performance.now()/1200) + p.x*0.001)*0.08;
+      p.x += p.vx * p.dir;
+      // loop
+      if(p.dir === 1 && p.x > W + 120) {
+        p.x = -120;
+        const r = bandRanges();
+        p.y = rand(r[p.lane].minY, r[p.lane].maxY);
+      } else if(p.dir === -1 && p.x < -140){
+        p.x = W + 120;
+        const r = bandRanges();
+        p.y = rand(r[p.lane].minY, r[p.lane].maxY);
+      }
+
+      // slight soft glow behind silhouette
+      ctx.save();
+      ctx.shadowColor = 'rgba(255,255,255,0.12)';
+      ctx.shadowBlur = 8 * p.scale;
+      drawPigeon(ctx, p.x, p.y, p.scale, p.dir, p.alpha);
+      ctx.restore();
+    }
+
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+
+  // handle resize
+  window.addEventListener('resize', () => {
+    W = canvas.width = innerWidth;
+    H = canvas.height = innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR; canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.scale(DPR, DPR);
+  });
+})();
+
+/* ----- accessible keyboard focus for flip cards ----- */
+(function keyboardFocusFlip(){
+  const flipCards = document.querySelectorAll('.flip-card');
+  flipCards.forEach(card => {
+    card.addEventListener('keypress', (e) => {
+      if(e.key === 'Enter' || e.key === ' '){
+        card.querySelector('.flip-inner').classList.toggle('flipped');
+      }
+    });
+  });
+})();
+
+/* small helper: smooth anchor scroll (for banner links) */
+(function smoothAnchors(){
+  document.querySelectorAll('.banner-nav a').forEach(a => {
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const tgt = document.querySelector(a.getAttribute('href'));
+      if(tgt) tgt.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+})();
+window.addEventListener("load", () => {
+    setTimeout(() => {
+        document.getElementById("loader").style.display = "none";
+        document.getElementById("content").style.display = "block";
+    }, 3500); // Loader duration
+});
+children.forEach((ch, idx) => {
+  setTimeout(() => {
+    ch.classList.add('visible');
+    ch.classList.add('glow-effect');
+  }, idx * 120);
+});
+(function createStars() {
+  const starry = document.createElement('div');
+  starry.id = 'starry-bg';
+  document.body.prepend(starry);
+
+  const starCount = 100;
+
+  for (let i = 0; i < starCount; i++) {
+    const star = document.createElement('div');
+    star.classList.add('star');
+
+    // random position
+    star.style.top = Math.random() * 100 + 'vh';
+    star.style.left = Math.random() * 100 + 'vw';
+
+    // random size
+    const size = Math.random() * 2 + 0.5;
+    star.style.width = size + 'px';
+    star.style.height = size + 'px';
+
+    // random animation delay
+    star.style.animationDelay = (Math.random() * 3) + 's';
+
+    starry.appendChild(star);
+  }
+})();
+
+  </script>
+  <style>
+    /* ============================
+   VOICE FOR PEACE — STYLE.CSS
+   Light & airy theme, responsive
+   ============================ */
+
+:root{
+  --sky-1: #e6f7ff;
+  --sky-2: #f8fbff;
+  --accent: #f6c86a; /* soft gold */
+  --brand: #0b4a6f;  /* deep teal */
+  --panel: rgba(255,255,255,0.9);
+  --muted: rgba(11, 74, 111, 0.65);
+  --glass: rgba(255,255,255,0.85);
+  --maxw: 1200px;
+  --radius: 12px;
+  --transition: 0.45s cubic-bezier(.2,.9,.2,1);
+}
+
+/* Reset */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: linear-gradient(180deg, var(--sky-1), var(--sky-2));
+  color:#073449;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  line-height:1.5;
+  overflow-x:hidden;
+}
+
+/* Canvas behind everything */
+#bg-canvas{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+}
+
+/* ===== LOADER ===== */
+#loader{
+  position:fixed;
+  inset:0;
+  background: linear-gradient(180deg, #ffffff, #fffaf0);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:9999;
+}
+.loader-inner{display:flex; flex-direction:column; align-items:center; gap:14px;}
+#dove-svg{width:260px; height:auto; transform-origin:center; animation: doveFloat 2.6s ease-in-out infinite;}
+@keyframes doveFloat { 0% { transform: translateY(0) } 50% { transform: translateY(-6px) } 100% { transform: translateY(0) } }
+.loader-text .brand{font-family:Merriweather, serif; font-weight:700; letter-spacing:3px; font-size:20px; color:var(--brand);}
+.loader-text .sub{color:var(--muted); font-size:13px; margin-top:2px;}
+
+/* fade out state */
+.page.hidden{opacity:0; transform:translateY(8px); pointer-events:none;}
+.page{transition:opacity .6s ease, transform .6s ease; opacity:1; transform:none; z-index:10; position:relative;}
+
+/* ===== SITE BANNER ===== */
+.site-banner{
+  position:fixed;
+  top:18px;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(96%, var(--maxw));
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,250,240,0.98));
+  padding:10px 18px;
+  border-radius:999px;
+  box-shadow: 0 10px 30px rgba(11,74,111,0.08);
+  z-index:40;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  border:1px solid rgba(11,74,111,0.04);
+}
+.banner-inner{display:flex; align-items:center; justify-content:space-between; width:100%;}
+.brand-title{display:flex; align-items:baseline; gap:10px}
+.brand-large{font-family:Merriweather, serif; font-weight:800; color:var(--brand); font-size:18px; letter-spacing:1px}
+.brand-small{font-weight:700; font-size:13px; color:var(--muted); text-transform:uppercase}
+.banner-nav a{color:var(--muted); text-decoration:none; margin-left:14px; font-weight:600}
+.banner-nav a:hover{color:var(--brand); transform:translateY(-2px)}
+
+/* ===== HERO ===== */
+.hero{padding-top:110px; padding-bottom:36px}
+.hero-inner{max-width:var(--maxw); margin:0 auto; padding:36px; text-align:center}
+.hero-title{font-family:Merriweather, serif; font-size: clamp(26px, 4.6vw, 46px); margin:0; color:var(--brand)}
+.hero-lead{margin-top:12px; color:var(--muted); font-size:18px; max-width:900px; margin-left:auto; margin-right:auto}
+.hero-cta{margin-top:18px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap}
+.btn{padding:10px 16px; border-radius:10px; border:1px solid rgba(0,0,0,0.06); background:var(--panel); color:var(--brand); font-weight:700; text-decoration:none; transition:all .22s}
+.btn:hover{transform:translateY(-4px); box-shadow:0 10px 30px rgba(11,74,111,0.06)}
+
+/* ===== SECTIONS ===== */
+.section{padding:48px 20px}
+.container{max-width:var(--maxw); margin:0 auto}
+.container.narrow{max-width:920px}
+.section-title{font-size: clamp(20px,3.6vw,30px); margin:0 0 10px; color:var(--brand); font-weight:700}
+.lead{color:var(--muted); margin-bottom:18px}
+
+/* WHY grid */
+.why-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; margin-top:18px}
+.why-card{background:var(--panel); border-radius:12px; padding:18px; box-shadow:0 8px 22px rgba(11,74,111,0.06); border:1px solid rgba(11,74,111,0.04)}
+.why-card h3{margin:0 0 8px; color:#073c50}
+.why-card p{margin:0 0 8px; color:rgba(7,52,73,.9)}
+.why-card ul{margin:8px 0 0; padding-left:18px}
+
+/* quote box */
+.quote-box{max-width:840px; margin:28px auto; padding:14px 18px; border-radius:12px; background: linear-gradient(90deg, rgba(255,255,255,0.96), rgba(255,250,240,0.96)); border-left:6px solid var(--accent); box-shadow:0 8px 22px rgba(11,74,111,0.05)}
+.quote-box blockquote{margin:0; color:var(--brand); font-style:italic; font-weight:600}
+
+/* HOW grid */
+.how-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:18px; margin-top:18px}
+.how-card{background:var(--panel); padding:16px; border-radius:12px; box-shadow:0 8px 22px rgba(11,74,111,0.06)}
+.how-card h3{margin:0 0 8px; color:#073c50}
+.how-actions{margin-top:14px; background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,250,240,0.95)); padding:12px; border-radius:10px; border:1px solid rgba(11,74,111,0.04)}
+
+/* TIMELINE */
+.timeline{margin-top:18px; display:flex; flex-direction:column; gap:12px}
+.timeline-item{display:flex; gap:14px; align-items:flex-start; background:var(--panel); padding:12px 14px; border-radius:10px; box-shadow:0 8px 18px rgba(11,74,111,0.04); border-left:4px solid var(--accent)}
+.timeline-item .time{font-weight:800; color:var(--brand); min-width:84px}
+
+/* SCHEMES flip cards */
+.scheme-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; margin-top:18px}
+.flip-card{perspective:1000px; min-height:200px}
+.flip-inner{position:relative; width:100%; height:100%; transform-style:preserve-3d; transition: transform .8s cubic-bezier(.2,.9,.2,1); border-radius:12px}
+.flip-card:hover .flip-inner, .flip-card:focus-within .flip-inner{transform:rotateY(180deg)}
+.flip-front, .flip-back{position:absolute; inset:0; padding:18px; border-radius:12px; backface-visibility:hidden; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; box-shadow:0 8px 20px rgba(11,74,111,0.06)}
+.flip-front{background:linear-gradient(180deg,#fff,#fff7ed)}
+.flip-back{background:linear-gradient(180deg,#fff7ed,#fff); transform:rotateY(180deg); font-size:15px; color:#093745}
+
+/* Footer */
+.site-footer{padding:28px 20px; text-align:center; color:var(--muted)}
+
+/* ===== reveal animations ===== */
+.reveal{opacity:0; transform:translateY(16px); transition:opacity 0.8s ease, transform 0.8s cubic-bezier(.2,.9,.2,1)}
+.reveal.visible{opacity:1; transform:none}
+
+/* small screens */
+@media (max-width:880px){
+  .banner-nav a{display:none}
+  .hero-inner{padding:20px}
+  .why-grid{grid-template-columns:1fr}
+  .how-grid{grid-template-columns:1fr}
+  .scheme-grid{grid-template-columns:1fr}
+  .timeline-item{flex-direction:column; align-items:flex-start}
+}
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f0f8ff;
+}
+
+/* Loader Styles */
+#loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+#loader h2 {
+    margin-top: 20px;
+    font-size: 1.5rem;
+    color: #555;
+}
+
+.pigeon {
+    width: 150px;
+    animation: flyAcross 4s linear infinite;
+}
+
+/* Flying animation */
+@keyframes flyAcross {
+    0% { transform: translateX(-200px) translateY(0) scale(1); }
+    50% { transform: translateX(0) translateY(-20px) scale(1.05); }
+    100% { transform: translateX(200px) translateY(0) scale(1); }
+}
+
+header {
+    text-align: center;
+    padding: 20px;
+    background: #d4f0f0;
+}
+
+section {
+    padding: 20px;
+    margin: 20px;
+    background: #ffffffaa;
+    border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+/* 🌟 Neon Glow Effect */
+.neon {
+    color: #0ff;
+    text-shadow: 0 0 5px #0ff,
+                 0 0 10px #0ff,
+                 0 0 20px #0ff,
+                 0 0 40px #0ff;
+}
+
+/* ✨ Fade-in Animation */
+.fade {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 1.5s ease forwards;
+}
+
+@keyframes fadeUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* 🌌 Soft Glow Background Particles */
+.background {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: radial-gradient(circle, rgba(0,255,255,0.1) 0%, transparent 70%);
+    animation: glowMove 10s infinite linear;
+    pointer-events: none;
+}
+
+@keyframes glowMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 100% 100%; }
+}
+.heading {
+    position: relative;
+    display: inline-block;
+    font-size: 3rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #fff;
+    animation: glowPulse 2s ease-in-out infinite;
+    text-shadow:
+        0 0 5px #fff,
+        0 0 10px #ff00ff,
+        0 0 20px #ff00ff,
+        0 0 40px #00ffff,
+        0 0 80px #00ffff;
+}
+
+/* ✨ Glow Animation */
+@keyframes glowPulse {
+    0% {
+        text-shadow:
+            0 0 5px #fff,
+            0 0 10px #ff00ff,
+            0 0 20px #ff00ff,
+            0 0 40px #00ffff,
+            0 0 80px #00ffff;
+    }
+    50% {
+        text-shadow:
+            0 0 10px #fff,
+            0 0 20px #00ffff,
+            0 0 40px #00ffff,
+            0 0 80px #ff00ff,
+            0 0 120px #ff00ff;
+    }
+    100% {
+        text-shadow:
+            0 0 5px #fff,
+            0 0 10px #ff00ff,
+            0 0 20px #ff00ff,
+            0 0 40px #00ffff,
+            0 0 80px #00ffff;
+    }
+}
+
+/* ✨ Sparkles */
+.heading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -50%;
+    width: 200%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255,255,255,0.9) 10%, transparent 30%) repeat;
+    background-size: 20px 20px;
+    animation: sparkle 4s linear infinite;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    opacity: 0.6;
+}
+
+@keyframes sparkle {
+    0% { transform: translateX(0) translateY(0); }
+    50% { transform: translateX(-20px) translateY(-10px); }
+    100% { transform: translateX(0) translateY(0); }
+}
+.card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 15px;
+  padding: 20px;
+  box-shadow: 0 0 15px rgba(0, 255, 255, 0.4);
+  transition: transform 0.4s ease, box-shadow 0.4s ease, border-color 0.4s ease;
+  animation: glowShift 6s linear infinite;
+}
+
+/* Hover effect */
+.card:hover {
+  transform: translateY(-10px) scale(1.02);
+}
+
+/* Glow color shifting animation */
+@keyframes glowShift {
+  0% {
+    border-color: rgba(0, 255, 255, 0.7);
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.8);
+  }
+  33% {
+    border-color: rgba(0, 128, 255, 0.7);
+    box-shadow: 0 0 25px rgba(0, 128, 255, 0.8);
+  }
+  66% {
+    border-color: rgba(128, 0, 255, 0.7);
+    box-shadow: 0 0 25px rgba(128, 0, 255, 0.8);
+  }
+  100% {
+    border-color: rgba(0, 255, 255, 0.7);
+    box-shadow: 0 0 25px rgba(0, 255, 255, 0.8);
+  }
+}
+/* Softer glowing heading with warm gold & teal */
+.hero-title {
+  color: var(--brand);
+  text-shadow:
+    0 0 6px rgba(246, 200, 106, 0.6), /* soft gold */
+    0 0 12px rgba(11, 74, 111, 0.4);  /* subtle deep teal */
+  animation: gentleGlow 4s ease-in-out infinite;
+}
+
+/* Softer button glow */
+.btn {
+  box-shadow: 0 0 8px rgba(246, 200, 106, 0.4);
+  transition: all 0.3s ease;
+}
+.btn:hover, .btn:focus {
+  background-color: var(--brand);
+  color: #fff;
+  box-shadow:
+    0 0 15px rgba(246, 200, 106, 0.7),
+    0 0 25px rgba(11, 74, 111, 0.5);
+  transform: translateY(-4px) scale(1.03);
+}
+
+/* Softer card glow and subtle lift */
+.why-card:hover, .how-card:hover, .flip-card:hover .flip-inner {
+  box-shadow:
+    0 0 15px rgba(246, 200, 106, 0.4),
+    0 0 25px rgba(11, 74, 111, 0.3);
+  transform: translateY(-6px) scale(1.02);
+}
+
+/* Glow animation with soft fade */
+@keyframes gentleGlow {
+  0%, 100% {
+    text-shadow:
+      0 0 6px rgba(246, 200, 106, 0.5),
+      0 0 12px rgba(11, 74, 111, 0.3);
+  }
+  50% {
+    text-shadow:
+      0 0 10px rgba(246, 200, 106, 0.7),
+      0 0 20px rgba(11, 74, 111, 0.4);
+  }
+}
+
+/* Loader text soft glow */
+.loader-text .brand {
+  color: var(--brand);
+  text-shadow:
+    0 0 5px rgba(246, 200, 106, 0.5),
+    0 0 10px rgba(246, 200, 106, 0.4);
+  animation: gentleGlow 4s ease-in-out infinite;
+}
+
+/* Dove silhouette soft glow */
+#dove-svg {
+  filter: drop-shadow(0 0 4px rgba(246, 200, 106, 0.6));
+}
+
+/* Banner nav link hover subtle glow */
+.banner-nav a:hover {
+  color: var(--brand);
+  text-shadow: 0 0 6px rgba(246, 200, 106, 0.4);
+  transform: translateY(-2px);
+}
+/* Starry background */
+#starry-bg {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(ellipse at bottom, #00111a 0%, #000000 100%);
+  overflow: hidden;
+  z-index: -1; /* behind content */
+}
+
+/* Stars */
+.star {
+  position: absolute;
+  background: white;
+  border-radius: 50%;
+  opacity: 0.8;
+  animation: twinkle 3s infinite ease-in-out alternate;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 0.2; }
+}
+.btn-stats {
+  display: block;
+  width: max-content; /* shrink to content */
+  margin: 0 auto;
+  background: linear-gradient(135deg, #0b4a6f, #f6c86a);
+  color: #fff;
+  font-weight: 700;
+  padding: 12px 28px;
+  border-radius: 40px;
+  text-decoration: none;
+  font-size: 1.1rem;
+  box-shadow: 0 4px 15px rgba(246, 200, 106, 0.6);
+  transition: box-shadow 0.3s ease, transform 0.25s ease;
+  user-select: none;
+}
+.btn-stats:hover,
+.btn-stats:focus {
+  box-shadow:
+    0 6px 20px rgba(246, 200, 106, 0.9),
+    0 0 10px 4px rgba(246, 200, 106, 0.5);
+  transform: scale(1.05);
+  outline: none;
+}
+.btn-stats:focus-visible {
+  outline: 2px solid #f6c86a;
+  outline-offset: 4px;
+}
+
+  
+  </style>
+</body>
+</html>

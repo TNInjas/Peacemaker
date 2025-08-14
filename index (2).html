@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Voice of Peace — Building Bridges</title>
+<meta name="description" content="Voice of Peace: initiatives, live news, impact stats, interactive map, and resources for conflict resolution." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css">
+<style>
+:root{
+  --bg:#0a0f1f; --bg-2:#0c1630; --card:#111c3f; --text:#eef2ff; --muted:#b6c2ff;
+  --brand:#6aa9ff; --brand-2:#8ef6d0; --accent:#ffd166; --danger:#ff6b6b;
+  --radius:18px; --shadow:0 12px 40px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; color:var(--text); background: radial-gradient(1000px 500px at 10% -10%, #1a2250, transparent), linear-gradient(180deg,#0a0f1f 0%,#070b16 60%);
+  font-family:Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  scroll-behavior:smooth; overflow-x:hidden;
+}
+a{color:var(--brand);text-decoration:none}
+.container{width:min(1200px,92vw); margin:0 auto}
+header.navbar{
+  position:sticky; top:0; z-index:60; backdrop-filter:blur(10px);
+  background:linear-gradient(180deg, rgba(8,12,28,.85), rgba(8,12,28,.35));
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.navbar .row{display:flex; align-items:center; justify-content:space-between; padding:12px 0}
+.brand{display:flex; gap:12px; align-items:center}
+.brand .logo{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+  background:conic-gradient(from 220deg,var(--brand),var(--brand-2),var(--accent),var(--brand)); color:#091022; font-weight:900; box-shadow:var(--shadow)}
+.navlinks a{margin:0 8px; padding:8px 12px; border-radius:10px; color:var(--muted)}
+.navlinks a.active, .navlinks a:hover{background:rgba(255,255,255,.06); color:var(--text)}
+.cta{background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#0a0f1f; padding:8px 14px; border-radius:12px; font-weight:700}
+
+/* HERO */
+.hero{
+  position:relative; min-height:72vh; display:grid; align-items:center; overflow:hidden;
+}
+#globe{position:absolute; inset:0; z-index:0}
+.hero .wrap{position:relative; z-index:1; padding:80px 0 40px}
+.headline{font-family:"Playfair Display",serif; font-weight:700; font-size:clamp(36px,6vw,64px); line-height:1.05; margin:8px 0}
+.sub{color:var(--muted); font-size:clamp(15px,2vw,18px)}
+.chip{display:inline-flex; gap:8px; align-items:center; padding:8px 12px; border-radius:999px; background:rgba(255,255,255,.08); color:var(--muted); border:1px solid rgba(255,255,255,.1)}
+.kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:18px}
+.kpi{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:16px}
+.kpi h3{margin:0; font-size:28px} .kpi p{margin:6px 0 0; color:var(--muted); font-size:13px}
+.btn{display:inline-flex; gap:8px; align-items:center; padding:10px 14px; border-radius:12px; border:1px solid rgba(255,255,255,.1); color:var(--text); background:rgba(255,255,255,.06); cursor:pointer}
+.btn.primary{background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#0a0f1f; font-weight:800}
+.btn.ghost{background:transparent}
+
+/* Sections & cards */
+section{padding:64px 0}
+.section-title{display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:22px}
+.section-title h2{margin:0; font-family:"Playfair Display",serif; font-size:32px}
+.section-title p{margin:0; color:var(--muted)}
+.grid{display:grid; gap:18px}
+.grid.cols-3{grid-template-columns:repeat(3,1fr)}
+.grid.cols-2{grid-template-columns:repeat(2,1fr)}
+@media(max-width:900px){ .grid.cols-3,.grid.cols-2{grid-template-columns:1fr} .kpis{grid-template-columns:1fr 1fr;}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.1); border-radius:var(--radius); padding:18px; box-shadow:var(--shadow)}
+.card h3{margin:6px 0 8px}
+.tag{display:inline-block; padding:4px 10px; border:1px dashed rgba(255,255,255,.18); border-radius:999px; font-size:12px; color:var(--muted)}
+
+/* Tabs */
+.tabs{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px}
+.tab{padding:8px 12px; border:1px solid rgba(255,255,255,.1); border-radius:999px; background:rgba(255,255,255,.06); cursor:pointer}
+.tab.active{background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#0a0f1f; font-weight:700}
+
+/* Map */
+#map{height:440px; border-radius:var(--radius); overflow:hidden; border:1px solid rgba(255,255,255,.1)}
+
+/* Charts */
+.chart-card canvas{width:100%; height:340px}
+
+/* News */
+.news-list{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+@media(max-width:900px){ .news-list{grid-template-columns:1fr} }
+.news-item{display:flex; gap:12px; background:rgba(0,0,0,.25); padding:12px; border-radius:16px; border:1px solid rgba(255,255,255,.08)}
+.news-item img{width:120px; height:80px; object-fit:cover; border-radius:10px; background:#1b254d}
+.news-item a{color:var(--text)}
+
+/* Accordion */
+.accordion .a-item{border:1px solid rgba(255,255,255,.1); border-radius:12px; margin:10px 0; overflow:hidden}
+.accordion button{width:100%; text-align:left; padding:14px; background:rgba(255,255,255,.06); color:var(--text); border:none; cursor:pointer; font-weight:600}
+.accordion .panel{max-height:0; overflow:hidden; transition:max-height .35s ease; padding:0 14px}
+.accordion .panel.open{padding:14px; border-top:1px solid rgba(255,255,255,.08)}
+
+/* Modal */
+.modal{position:fixed; inset:0; display:none; place-items:center; background:rgba(0,0,0,.5); z-index:80}
+.modal .dialog{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.1); border-radius:16px; width:min(560px,92vw); padding:18px}
+.modal.show{display:grid}
+
+/* Footer */
+footer{padding:28px 0; color:var(--muted); border-top:1px solid rgba(255,255,255,.1); background:linear-gradient(180deg,rgba(255,255,255,.04),transparent)}
+.small{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="navbar" role="navigation">
+  <div class="container row">
+    <div class="brand">
+      <div class="logo"><i class="fa-solid fa-dove"></i></div>
+      <strong>Voice of Peace</strong>
+    </div>
+    <nav class="navlinks" id="navlinks">
+      <a href="#home" class="active">Home</a>
+      <a href="index1.html">Extra Info</a>
+      <a href="#map">Map</a>
+      <a href="#stats">Stats</a>
+      <a href="#news">News</a>
+      <a href="#contact" class="cta">Get Involved</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero" id="home" aria-label="Hero">
+  <div id="globe" aria-hidden="true"></div>
+  <div class="container wrap">
+    <div class="grid cols-2">
+      <div data-aos="fade-right">
+        <span class="chip"><i class="fa-solid fa-bullhorn"></i> Building bridges, not walls</span>
+        <h1 class="headline">Amplifying voices that transform conflict into cooperation.</h1>
+        <p class="sub">Explore impact maps, real-time news, and ways to help today. Our programs train mediators, scale restorative practices, and support communities recovering from violence.</p>
+        <div class="row" style="display:flex;gap:10px;flex-wrap:wrap; margin-top:10px">
+          <a class="btn primary" href="#initiatives"><i class="fa-solid fa-handshake-angle"></i> Explore Programs</a>
+          <button class="btn" id="openDonate"><i class="fa-solid fa-heart"></i> Donate</button>
+        </div>
+        <div class="kpis" aria-label="Key performance indicators">
+          <div class="kpi"><h3 id="kpiResolved">0</h3><p>Conflicts mediated</p></div>
+          <div class="kpi"><h3 id="kpiParticipants">0</h3><p>Participants trained</p></div>
+          <div class="kpi"><h3 id="kpiCenters">0</h3><p>Peace centers</p></div>
+        </div>
+      </div>
+      <div data-aos="fade-left">
+        <div class="card">
+          <h3 style="margin:4px 0 10px">Upcoming Events</h3>
+          <div class="timeline" id="eventsTimeline"></div>
+          <div class="row" style="display:flex;gap:10px;flex-wrap:wrap">
+            <a class="btn" href="#stats"><i class="fa-solid fa-chart-line"></i> See Impact</a>
+            <a class="btn" href="#contact"><i class="fa-solid fa-user-plus"></i> Volunteer</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INITIATIVES -->
+<section id="initiatives" aria-labelledby="initiatives-title">
+  <div class="container">
+    <div class="section-title">
+      <h2 id="initiatives-title">Programs & Initiatives</h2>
+      <p>What we’re running this year</p>
+    </div>
+
+    <div class="tabs" id="initiativeTabs" role="tablist" aria-label="Initiative categories">
+      <button class="tab active" role="tab" aria-selected="true" data-cat="all">All</button>
+      <button class="tab" role="tab" data-cat="community">Community</button>
+      <button class="tab" role="tab" data-cat="training">Training</button>
+      <button class="tab" role="tab" data-cat="education">Education</button>
+      <button class="tab" role="tab" data-cat="media">Media</button>
+      <button class="tab" role="tab" data-cat="recovery">Recovery</button>
+    </div>
+
+    <div class="grid cols-3" id="initiativesGrid"></div>
+
+    <div class="accordion" style="margin-top:18px" data-aos="fade-up">
+      <div class="a-item">
+        <button aria-expanded="false">How we select partner communities</button>
+        <div class="panel">
+          We prioritize areas with active local leadership, measurable risk factors, and strong community demand. Selection uses open data and field assessments.
+        </div>
+      </div>
+      <div class="a-item">
+        <button aria-expanded="false">Transparency & open data</button>
+        <div class="panel">
+          Our dashboards publish anonymized metrics quarterly. Source methodologies are peer-reviewed and available upon request.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<section aria-labelledby="map-title">
+  <div class="container">
+    <div class="section-title">
+      <h2 id="map-title">Peace Centers Map</h2>
+      <p>Explore outreach hubs & mediators</p>
+    </div>
+    <div id="map" role="application" aria-label="Interactive map of peace centers"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section id="stats" aria-labelledby="stats-title">
+  <div class="container">
+    <div class="section-title">
+      <h2 id="stats-title">Impact Dashboard</h2>
+      <p>Filter by year to explore trends</p>
+    </div>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+      <span class="small">Year:</span>
+      <button class="btn" data-year="2023">2023</button>
+      <button class="btn primary" data-year="2025" id="yearDefault">2025</button>
+      <button class="btn" data-year="2024">2024</button>
+    </div>
+    <div class="grid cols-3">
+      <div class="card chart-card" data-aos="fade-up">
+        <h3>Resolutions by Quarter</h3>
+        <canvas id="chartResolutions"></canvas>
+      </div>
+      <div class="card chart-card" data-aos="fade-up" data-aos-delay="100">
+        <h3>Participants Trained</h3>
+        <canvas id="chartParticipants"></canvas>
+      </div>
+      <div class="card chart-card" data-aos="fade-up" data-aos-delay="200">
+        <h3>Program Mix</h3>
+        <canvas id="chartMix"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWS -->
+<section id="news" aria-labelledby="news-title">
+  <div class="container">
+    <div class="section-title">
+      <h2 id="news-title">Live Peace & Conflict Resolution News</h2>
+      <p>Auto-refreshed every 10 minutes</p>
+    </div>
+    <div class="news-list" id="newsList" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" aria-labelledby="contact-title">
+  <div class="container">
+    <div class="section-title">
+      <h2 id="contact-title">Get Involved</h2>
+      <p>Partner, donate, or volunteer</p>
+    </div>
+    <div class="grid cols-2">
+      <form class="card" id="contactForm" data-aos="fade-right">
+        <h3>Contact us</h3>
+        <label class="small" for="name">Name</label>
+        <input id="name" name="name" placeholder="Name" required style="width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.04); color:var(--text); margin:6px 0" />
+        <label class="small" for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="Email" required style="width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.04); color:var(--text); margin:6px 0" />
+        <label class="small" for="topic">Topic</label>
+        <select id="topic" name="topic" style="width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.04); color:var(--text); margin:6px 0">
+          <option>Partnership</option>
+          <option>Volunteer</option>
+          <option>Donate</option>
+          <option>Media</option>
+        </select>
+        <label class="small" for="msg">Message</label>
+        <textarea id="msg" name="message" placeholder="Your message" rows="5" style="width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.04); color:var(--text); margin:6px 0" required></textarea>
+        <button class="btn primary" type="submit"><i class="fa-solid fa-paper-plane"></i> Send</button>
+        <p id="formNote" class="small"></p>
+      </form>
+      <div class="card" data-aos="fade-left">
+        <h3>Why your help matters</h3>
+        <ul>
+          <li>₹3,000 trains one local mediator</li>
+          <li>₹10,000 sponsors a community workshop</li>
+          <li>₹25,000 funds a rapid response kit</li>
+        </ul>
+        <div class="row" style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="openDonate2"><i class="fa-solid fa-heart-circle-plus"></i> Donate</button>
+          <a class="btn ghost" href="#stats"><i class="fa-solid fa-chart-pie"></i> View Reports</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DONATE MODAL -->
+<div class="modal" id="donateModal" aria-hidden="true" role="dialog" aria-labelledby="donateTitle">
+  <div class="dialog">
+    <div class="row" style="display:flex;align-items:center;justify-content:space-between">
+      <h3 id="donateTitle" style="margin:0">Support Voice of Peace</h3>
+      <button class="btn" id="closeDonate" aria-label="Close donate dialog">✕</button>
+    </div>
+    <p class="small">Demo modal — connect your payment gateway here (Razorpay/Stripe/etc.).</p>
+    <div class="grid cols-3">
+      <button class="btn primary">₹1,000</button>
+      <button class="btn primary">₹5,000</button>
+      <button class="btn primary">₹10,000</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="container row" style="display:flex;justify-content:space-between;align-items:center">
+    <span>© <span id="year"></span> Voice of Peace</span>
+    <span class="row" style="display:flex;gap:8px">
+      <a href="#home">Home</a>
+      <a href="#news">News</a>
+      <a href="#contact">Contact</a>
+    </span>
+  </div>
+</footer>
+
+<!-- SCRIPTS -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vanta/0.5.24/vanta.globe.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+
+<script>
+/* ========== INIT LIBS ========== */
+AOS.init({ duration: 700, once: true });
+let vanta = VANTA.GLOBE({ el: "#globe", mouseControls: true, touchControls: true, gyroControls: false, minHeight: 200.00, minWidth: 200.00, scale: 1.00, scaleMobile: 1.00, color: 0x6aa9ff, color2: 0x8ef6d0, backgroundColor: 0x0a0f1f });
+
+/* ========== NAV ACTIVE LINK ON SCROLL ========== */
+const navlinks = [...document.querySelectorAll('.navlinks a')];
+const sections = navlinks.map(a => document.querySelector(a.getAttribute('href')));
+function onScroll(){
+  const y = window.scrollY + 120;
+  for (let i=sections.length-1; i>=0; i--){
+    const s = sections[i]; if (!s) continue;
+    if (y >= s.offsetTop){ navlinks.forEach(n=>n.classList.remove('active')); navlinks[i].classList.add('active'); break; }
+  }
+}
+document.addEventListener('scroll', onScroll);
+
+/* ========== HERO KPIs ========== */
+const kpiTargets = { resolved: 1860, participants: 21450, centers: 58 };
+function animateCounter(el, target, duration=1400){
+  const startTime = performance.now();
+  function tick(now){
+    const p = Math.min(1, (now - startTime)/duration);
+    el.textContent = Math.round(target * (p*p*(3-2*p))).toLocaleString();
+    if(p < 1) requestAnimationFrame(tick);
+  } requestAnimationFrame(tick);
+}
+animateCounter(document.getElementById('kpiResolved'), kpiTargets.resolved);
+animateCounter(document.getElementById('kpiParticipants'), kpiTargets.participants);
+animateCounter(document.getElementById('kpiCenters'), kpiTargets.centers);
+
+/* ========== EVENTS TIMELINE ========== */
+const events = [
+  { date: '2025-08-20', title: 'Youth Mediation Bootcamp – Delhi' },
+  { date: '2025-09-05', title: 'Community Dialogue: Water Sharing – Pune' },
+  { date: '2025-10-01', title: 'Peace Journalism Workshop – Mumbai' }
+];
+document.getElementById('eventsTimeline').innerHTML = events.map(e => `
+  <div class="tl-item" style="position:relative;margin:12px 0;padding-left:18px">
+    <span style="position:absolute;left:0;top:10px;width:10px;height:10px;border-radius:50%;background:var(--brand-2);box-shadow:0 0 0 4px rgba(142,246,208,.15)"></span>
+    <strong>${new Date(e.date).toLocaleDateString()}</strong> — ${e.title}
+  </div>`).join('');
+
+/* ========== INITIATIVES (FILTERABLE TABS) ========== */
+const initiatives = [
+  { icon:'fa-hand-holding-heart', title:'Restorative Circles', tag:'Community', cat:'community', desc:'Peer-led circles to repair harm and restore trust.' },
+  { icon:'fa-chalkboard-user', title:'Mediator Training', tag:'Capacity', cat:'training', desc:'Certification for local peacebuilders.' },
+  { icon:'fa-comments', title:'Dialogue Labs', tag:'Community', cat:'community', desc:'Structured conversations across divides.' },
+  { icon:'fa-radio', title:'Peace on Air', tag:'Media', cat:'media', desc:'Weekly shows amplifying coexistence.' },
+  { icon:'fa-school', title:'Schools for Peace', tag:'Education', cat:'education', desc:'SEL & conflict resolution in classrooms.' },
+  { icon:'fa-seedling', title:'Post-Conflict Healing', tag:'Recovery', cat:'recovery', desc:'Trauma-informed care & reconciliation.' },
+  { icon:'fa-shield-heart', title:'Rapid Response Mediation', tag:'Community', cat:'community', desc:'De-escalation in hotspots.' },
+  { icon:'fa-people-arrows', title:'Cross-Border Exchanges', tag:'Training', cat:'training', desc:'Peer cohorts across regions.' },
+  { icon:'fa-earth-asia', title:'Tech4Peace', tag:'Media', cat:'media', desc:'Digital literacy & rumor control.' }
+];
+const grid = document.getElementById('initiativesGrid');
+function renderInitiatives(cat='all'){
+  grid.innerHTML = initiatives
+    .filter(i => cat==='all' || i.cat===cat)
+    .map((i,idx)=>`
+      <article class="card" data-aos="fade-up" data-aos-delay="${idx*60}">
+        <span class="tag"><i class="fa-solid ${i.icon}"></i> ${i.tag}</span>
+        <h3>${i.title}</h3>
+        <p>${i.desc}</p>
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" onclick="alert('Demo: open ${i.title} details')"><i class="fa-solid fa-circle-info"></i> Details</button>
+          <button class="btn" onclick="alert('Demo: apply to ${i.title}')"><i class="fa-solid fa-user-plus"></i> Apply</button>
+        </div>
+      </article>`).join('');
+}
+renderInitiatives();
+document.getElementById('initiativeTabs').addEventListener('click', (e)=>{
+  if(e.target.classList.contains('tab')){
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    e.target.classList.add('active');
+    renderInitiatives(e.target.dataset.cat);
+  }
+});
+
+/* ========== MAP WITH CLUSTERS ========== */
+const map = L.map('map', { scrollWheelZoom:false }).setView([22.9734, 78.6569], 5); // India
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OSM contributors' }).addTo(map);
+
+const centers = [
+  { name:'Delhi Peace Center', coords:[28.6139,77.2090], programs:['Mediation','Dialogue'] },
+  { name:'Pune Dialogue Hub', coords:[18.5204,73.8567], programs:['Youth','Water'] },
+  { name:'Mumbai Mediation Lab', coords:[19.0760,72.8777], programs:['Training','Journalism'] },
+  { name:'Kolkata Harmony House', coords:[22.5726,88.3639], programs:['Schools','Circles'] },
+  { name:'Bengaluru Coexist Studio', coords:[12.9716,77.5946], programs:['Tech4Peace','Counseling'] },
+  { name:'Hyderabad Peace Node', coords:[17.3850,78.4867], programs:['Mediation'] },
+  { name:'Chennai Resolve Center', coords:[13.0827,80.2707], programs:['Education'] }
+];
+const markers = L.markerClusterGroup();
+centers.forEach(c=>{
+  const m = L.marker(c.coords).bindPopup(`<strong>${c.name}</strong><br>Programs: ${c.programs.join(', ')}`);
+  markers.addLayer(m);
+});
+map.addLayer(markers);
+
+/* ========== CHARTS (FILTER BY YEAR) ========== */
+const datasets = {
+  2023: { res:[180,220,260,310], parts:[2200,2800,2600,3000], mix:[24,20,18,22,16] },
+  2024: { res:[230,290,350,420], parts:[2600,3100,3300,3600], mix:[26,21,17,21,15] },
+  2025: { res:[260,335,410,520], parts:[3000,3500,3800,4200], mix:[28,22,20,18,12] }
+};
+const ctxRes = document.getElementById('chartResolutions');
+const ctxPar = document.getElementById('chartParticipants');
+const ctxMix = document.getElementById('chartMix');
+
+let chartRes = new Chart(ctxRes, {
+  type:'line',
+  data:{ labels:['Q1','Q2','Q3','Q4'], datasets:[{ label:'Resolutions', data:datasets[2025].res, tension:.35 }] },
+  options:{ plugins:{ legend:{labels:{color:'#eef2ff'} } }, scales:{ x:{ticks:{color:'#b6c2ff'}}, y:{ticks:{color:'#b6c2ff'}} } }
+});
+let chartPar = new Chart(ctxPar, {
+  type:'bar',
+  data:{ labels:['Delhi','Pune','Mumbai','Kolkata','Bengaluru'], datasets:[{ label:'Participants', data:datasets[2025].parts }] },
+  options:{ plugins:{ legend:{labels:{color:'#eef2ff'} } }, scales:{ x:{ticks:{color:'#b6c2ff'}}, y:{ticks:{color:'#b6c2ff'}} } }
+});
+let chartMix = new Chart(ctxMix, {
+  type:'doughnut',
+  data:{ labels:['Training','Circles','Dialogue','Schools','Media'], datasets:[{ data:datasets[2025].mix }] },
+  options:{ plugins:{ legend:{labels:{color:'#eef2ff'} } } }
+});
+document.querySelectorAll('#stats .btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const y = btn.dataset.year; if(!y) return;
+    document.querySelectorAll('#stats .btn').forEach(b=>b.classList.remove('primary'));
+    btn.classList.add('primary');
+    chartRes.data.datasets[0].data = datasets[y].res; chartRes.update();
+    chartPar.data.datasets[0].data = datasets[y].parts; chartPar.update();
+    chartMix.data.datasets[0].data = datasets[y].mix; chartMix.update();
+  });
+});
+
+/* ========== LIVE NEWS WITH IMAGES (Google News RSS + OpenGraph) ========== */
+const newsList = document.getElementById('newsList');
+async function fetchNews(){
+  const rss = 'https://news.google.com/rss/search?q=peace+OR+%22conflict+resolution%22&hl=en-IN&gl=IN&ceid=IN:en';
+  const url = 'https://api.allorigins.win/raw?url=' + encodeURIComponent(rss);
+  try{
+    const res = await fetch(url); const text = await res.text();
+    const xml = new DOMParser().parseFromString(text,'text/xml');
+    const items = [...xml.querySelectorAll('item')].slice(0, 9);
+    newsList.innerHTML = '';
+    for (const item of items){
+      const title = item.querySelector('title')?.textContent || 'Untitled';
+      const link = item.querySelector('link')?.textContent || '#';
+      const pub = new Date(item.querySelector('pubDate')?.textContent || Date.now()).toLocaleString();
+      const source = item.querySelector('source')?.textContent || 'Google News';
+      // Try to fetch og:image via proxy
+      let img = '';
+      try{
+        const page = await fetch('https://api.allorigins.win/get?url=' + encodeURIComponent(link));
+        const data = await page.json();
+        const doc = new DOMParser().parseFromString(data.contents, 'text/html');
+        img = doc.querySelector('meta[property="og:image"]')?.content || '';
+      }catch(e){ /* ignore */ }
+      const imageHTML = img ? `<img src="${img}" alt="">` : `<img alt="" src="https://placehold.co/240x160/png?text=News">`;
+      const card = document.createElement('article');
+      card.className = 'news-item'; card.setAttribute('data-aos','fade-up');
+      card.innerHTML = `${imageHTML}<div><a href="${link}" target="_blank" rel="noopener"><strong>${title}</strong></a><div class="small" style="margin-top:6px">${source} • ${pub}</div></div>`;
+      newsList.appendChild(card);
+    }
+  }catch(err){
+    newsList.innerHTML = `<div class="card">Unable to load news. Please try again later. <pre class="small" style="white-space:pre-wrap">${err}</pre></div>`;
+  }
+}
+fetchNews(); setInterval(fetchNews, 10*60*1000);
+
+/* ========== EMAIL (EmailJS) ========== */
+(function(){ emailjs.init("YOUR_PUBLIC_KEY"); })(); // <-- Replace
+document.getElementById('contactForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type="submit"]'); const note = document.getElementById('formNote');
+  btn.disabled = true; btn.textContent = 'Sending...';
+  try{
+    await emailjs.send("YOUR_SERVICE_ID","YOUR_TEMPLATE_ID", { // <-- Replace
+      from_name: document.getElementById('name').value,
+      from_email: document.getElementById('email').value,
+      topic: document.getElementById('topic').value,
+      message: document.getElementById('msg').value
+    });
+    note.textContent = 'Thanks! We’ll reach out within 2 business days.'; e.target.reset();
+  }catch(err){
+    note.textContent = 'Failed to send. Please check your internet or EmailJS keys.';
+  }finally{
+    btn.disabled = false; btn.textContent = 'Send';
+  }
+});
+
+/* ========== DONATE MODAL ========== */
+const modal = document.getElementById('donateModal');
+const openDonate = ()=>{ modal.classList.add('show'); modal.setAttribute('aria-hidden','false'); }
+const closeDonate = ()=>{ modal.classList.remove('show'); modal.setAttribute('aria-hidden','true'); }
+document.getElementById('openDonate').addEventListener('click', openDonate);
+document.getElementById('openDonate2').addEventListener('click', openDonate);
+document.getElementById('closeDonate').addEventListener('click', closeDonate);
+modal.addEventListener('click', (e)=>{ if(e.target===modal) closeDonate(); });
+
+/* ========== FOOTER YEAR ========== */
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
+
